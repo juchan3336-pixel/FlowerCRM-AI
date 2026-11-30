@@ -21,13 +21,12 @@ import { getPublicSiteUrl } from "@/lib/site-url"
 // 활성 허브 목록·장소 수는 published 데이터에서 매 렌더 시 계산한다 (허브 상세와 같은 계약).
 export const dynamic = "force-dynamic"
 
-const META_DESCRIPTION = "지역별 장례식장 근조화환, 예식장·행사 축하화환, 기업·사업장 축하화환 안내를 확인할 수 있습니다. 공식 정보 확인을 거친 장소를 지역과 목적으로 찾아보세요."
+const META_DESCRIPTION = "지역별 장례식장 근조화환과 예식장·웨딩홀 축하화환 안내를 확인할 수 있습니다. 공식 정보 확인을 거친 장소를 지역과 목적으로 찾아보세요."
 
-// 섹션 구성 — 업종 축 3개. 활성 허브가 없는 섹션은 표시하지 않는다.
+// 섹션 구성 — 장례식장·예식장 2개 축. 활성 허브가 없는 섹션은 표시하지 않는다.
 const SECTIONS: readonly Readonly<{ hubType: HubType; heading: string; blurb: string }>[] = [
   { hubType: "funeral", heading: "근조화환", blurb: "장례식장별 근조화환 주문 전 확인할 정보를 지역별로 안내합니다." },
   { hubType: "wedding", heading: "축하화환 — 예식·행사", blurb: "예식장·웨딩홀·컨벤션의 축하화환 안내를 지역별로 모았습니다." },
-  { hubType: "corporate", heading: "기업·사업장 축하화환", blurb: "개업·준공·창립 등 기업 행사 축하화환 안내입니다." },
 ]
 
 export function generateMetadata(): Metadata {
@@ -71,7 +70,7 @@ export default async function HubIndexPage() {
         <header className="flex flex-col gap-4 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-6 sm:p-8">
           <h1 className="text-3xl font-bold tracking-[-0.015em] text-[var(--text-primary)] sm:text-4xl">{HUB_INDEX_TITLE}</h1>
           <p className="max-w-3xl text-base leading-7 text-[var(--text-secondary)]">
-            팔도플라워에서 실제 확인을 거친 장례식장·예식장·기업 사업장 정보를 지역별로 찾아볼 수 있습니다. 지역과 목적을 고르면 해당 지역의 장소
+            팔도플라워에서 실제 확인을 거친 장례식장·예식장 정보를 지역별로 찾아볼 수 있습니다. 지역과 목적을 고르면 해당 지역의 장소
             목록과 화환 주문 전 확인할 정보를 안내합니다.
           </p>
         </header>

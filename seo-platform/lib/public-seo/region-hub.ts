@@ -109,7 +109,7 @@ export function resolveHubType(place: Readonly<{ name: string; category: string;
   return null
 }
 
-// ── 허브 정의 (고정 목록 16개) ────────────────────────────────────
+// ── 허브 정의 (고정 목록 15개 — 장례식장·예식장 중심) ────────────
 
 export type HubDefinition = {
   readonly slug: string
@@ -125,9 +125,7 @@ export const P1_HUBS: readonly HubDefinition[] = [
   { slug: "wedding-gyeongnam", hubType: "wedding", sido: "gyeongnam" },
   { slug: "wedding-daegu", hubType: "wedding", sido: "daegu" },
   { slug: "wedding-ulsan", hubType: "wedding", sido: "ulsan" },
-  { slug: "corporate-ulsan", hubType: "corporate", sido: "ulsan" },
-  // 2026-11-26 추가: 11월 게시분이 몰린 수도권·광역시. 허브가 없어 게시 장소 249곳 중 156곳이
-  // 어느 페이지에서도 링크되지 않고 sitemap으로만 발견되고 있었다. 구성원이 0인 허브는 열리지 않는다.
+  // 2026-11-26 추가: 11월 게시분이 몰린 수도권·광역시.
   { slug: "funeral-seoul", hubType: "funeral", sido: "seoul" },
   { slug: "funeral-gyeonggi", hubType: "funeral", sido: "gyeonggi" },
   { slug: "funeral-busan", hubType: "funeral", sido: "busan" },
@@ -135,6 +133,7 @@ export const P1_HUBS: readonly HubDefinition[] = [
   { slug: "wedding-seoul", hubType: "wedding", sido: "seoul" },
   { slug: "wedding-gyeonggi", hubType: "wedding", sido: "gyeonggi" },
   // 2026-11-30 추가: 게시 장소가 이미 있는 경북·인천 예식장과 울산 장례식장의 고립 해소.
+  // (기업·사업장 허브 corporate-ulsan은 소비자 검색 집중을 위해 2026-11-30 제외)
   { slug: "wedding-gyeongbuk", hubType: "wedding", sido: "gyeongbuk" },
   { slug: "wedding-incheon", hubType: "wedding", sido: "incheon" },
   { slug: "funeral-ulsan", hubType: "funeral", sido: "ulsan" },

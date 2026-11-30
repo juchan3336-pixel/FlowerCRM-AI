@@ -159,10 +159,9 @@ describe("published 자동 그룹핑", () => {
     expect(byHub.get("funeral-gyeongnam")?.map((page) => page.slug)).toEqual(["f-gn-2", "f-gn-1"]) // 시/군/구 가나다 정렬
     expect(byHub.get("funeral-daegu")).toHaveLength(1)
     expect(byHub.get("wedding-gyeongnam")).toHaveLength(1)
-    expect(byHub.get("corporate-ulsan")).toHaveLength(1)
     expect(byHub.get("funeral-gyeongbuk")).toHaveLength(0)
-    // fixture는 diagnostic에도 나타나지 않는다 — 허브 표면 밖.
-    expect(diagnostics).toHaveLength(0)
+    // 기업 허브(corporate-ulsan)는 제외되어 diagnostic으로만 남고, fixture는 diagnostic에도 나타나지 않는다.
+    expect(diagnostics).toEqual([{ path: "/places/c-us-1", name: "KPX케미칼 울산공장", reason: "no-active-hub" }])
     // 고정 목록 외의 허브 키는 만들어지지 않는다 (P2 자동 생성 금지).
     expect([...byHub.keys()].sort()).toEqual([...P1_HUBS.map((hub) => hub.slug)].sort())
   })
@@ -219,7 +218,7 @@ describe("상세→허브 역링크·관련 장소", () => {
 describe("sitemap·활성 조건·문구", () => {
   it("adds one sitemap entry per non-empty P1 hub with the members' latest lastModified", () => {
     const entries = buildHubSitemapEntries([GYEONGNAM_FUNERAL, { ...GYEONGNAM_FUNERAL_2, lastModifiedAt: "2026-08-20T00:00:00.000Z" }, ULSAN_CORPORATE], "https://place.example.com")
-    expect(entries.map((entry) => entry.url)).toEqual(["https://place.example.com/hub/funeral-gyeongnam", "https://place.example.com/hub/corporate-ulsan"])
+    expect(entries.map((entry) => entry.url)).toEqual(["https://place.example.com/hub/funeral-gyeongnam"])
     expect(entries[0]?.lastModified).toBe("2026-08-20T00:00:00.000Z")
     // 구성원 0인 허브(예: wedding-daegu)는 sitemap에 없다.
     expect(entries.some((entry) => entry.url.includes("wedding"))).toBe(false)
@@ -233,9 +232,9 @@ describe("sitemap·활성 조건·문구", () => {
   })
 
   it("builds hub identity: the fixed hub list, stable slugs and anchors", () => {
-    // 기존 7개 slug는 그대로이고(주소 불변), 수도권·광역시 6개와 경북·인천 예식장·울산 장례 3개가 뒤에 붙는다.
+    // 장례식장·예식장 중심 15개 허브 (기업 허브 제외).
     expect(P1_HUBS.map((hub) => hub.slug)).toEqual([
-      "funeral-gyeongbuk", "funeral-gyeongnam", "funeral-daegu", "wedding-gyeongnam", "wedding-daegu", "wedding-ulsan", "corporate-ulsan",
+      "funeral-gyeongbuk", "funeral-gyeongnam", "funeral-daegu", "wedding-gyeongnam", "wedding-daegu", "wedding-ulsan",
       "funeral-seoul", "funeral-gyeonggi", "funeral-busan", "funeral-incheon", "wedding-seoul", "wedding-gyeonggi",
       "wedding-gyeongbuk", "wedding-incheon", "funeral-ulsan",
     ])
@@ -289,7 +288,6 @@ describe("허브 인덱스 (/hub)", () => {
     expect(summaries.map((entry) => [entry.hub.slug, entry.count])).toEqual([
       ["funeral-gyeongnam", 2],
       ["wedding-gyeongnam", 1],
-      ["corporate-ulsan", 1],
     ])
     // 구성원 0 허브는 목록에 없다 — 새 published가 들어오면 코드 수정 없이 나타난다.
     const withDaegu = listActiveHubSummaries([GYEONGNAM_FUNERAL, DAEGU_FUNERAL])

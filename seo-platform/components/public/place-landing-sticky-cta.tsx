@@ -41,19 +41,20 @@ export function PlaceLandingStickyCta({ orderHref, productsHref, heroCtaId }: Pl
   return (
     <div
       aria-hidden={heroCtaVisible}
-      className={`fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[var(--pl-line)] bg-[var(--pl-bg)]/95 px-4 py-2.5 backdrop-blur-sm transition-transform duration-200 sm:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 flex gap-2.5 border-t border-[var(--pl-line)] bg-[var(--pl-bg)]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md transition-transform duration-200 sm:hidden ${
         heroCtaVisible ? "translate-y-full" : "translate-y-0"
       }`}
     >
       <a
-        className="pl-cta-primary inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-[var(--pl-navy)] text-sm font-bold text-white"
+        className="pl-cta-primary inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--pl-navy)] text-sm font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[var(--pl-navy-hover)]"
         href={orderHref}
         tabIndex={heroCtaVisible ? -1 : 0}
       >
-        화환 주문하기
+        <span>화환 주문하기</span>
+        <span aria-hidden="true">→</span>
       </a>
       <a
-        className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[var(--pl-navy)] px-5 text-sm font-bold text-[var(--pl-navy)]"
+        className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[var(--pl-navy)] bg-white px-5 text-sm font-bold text-[var(--pl-navy)] transition-colors duration-150 hover:bg-[var(--pl-panel)]"
         href={productsHref}
         tabIndex={heroCtaVisible ? -1 : 0}
       >

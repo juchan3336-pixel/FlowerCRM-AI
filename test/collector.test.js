@@ -200,8 +200,29 @@ test("builds summary report with inserted industry and grade counts", () => {
 test("queued collect builds the full operating queue", () => {
   const queue = buildQueue();
 
-  assert.equal(queue.items.length, 1727);
-  assert.deepEqual(queue.regions, ["부산", "김해", "양산", "창원", "울산", "경남", "대구", "경북", "서울", "경기", "인천"]);
+  assert.equal(queue.items.length, 3160);
+  assert.deepEqual(queue.regions, [
+    "부산",
+    "김해",
+    "양산",
+    "창원",
+    "울산",
+    "경남",
+    "대구",
+    "경북",
+    "서울",
+    "경기",
+    "인천",
+    "광주",
+    "대전",
+    "세종",
+    "강원",
+    "충북",
+    "충남",
+    "전북",
+    "전남",
+    "제주",
+  ]);
   assert.equal(queue.categories.includes("자동차딜러"), true);
   assert.equal(queue.categories.includes("렌터카"), true);
   assert.equal(queue.categories.includes("카셰어링"), true);
@@ -210,7 +231,9 @@ test("queued collect builds the full operating queue", () => {
   assert.equal(queue.items[0].query, "부산 건설회사");
   assert.equal(queue.items.some((item) => item.group === "자동차" && item.category === "렌터카" && item.query === "인천 렌터카"), true);
   assert.equal(queue.items.some((item) => item.category === "자동차딜러" && item.keyword === "렌터카"), false);
-  assert.equal(queue.items.at(-1).query, "인천 푸드프랜차이즈");
+  assert.equal(queue.items.some((item) => item.category === "장례식장" && item.query === "대전 장례식장"), true);
+  assert.equal(queue.items.some((item) => item.category === "웨딩홀" && item.query === "제주 웨딩하우스"), true);
+  assert.equal(queue.items.at(-1).query, "제주 푸드프랜차이즈");
   assert.equal(normalizeQueueIndex("35", queue.items.length), 35);
   assert.equal(normalizeQueueIndex("9999", queue.items.length), 0);
 });
@@ -1402,7 +1425,7 @@ test("dry-run never writes the local queue file", () => {
   const queuePath = path.join(dir, "collect_queue.json");
   try {
     const queue = loadOrCreateQueue({ persist: false, queuePath });
-    assert.equal(queue.items.length, 1727);
+    assert.equal(queue.items.length, 3160);
     assert.equal(fs.existsSync(queuePath), false);
 
     loadOrCreateQueue({ queuePath });

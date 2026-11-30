@@ -132,11 +132,31 @@ export const P1_HUBS: readonly HubDefinition[] = [
   { slug: "funeral-incheon", hubType: "funeral", sido: "incheon" },
   { slug: "wedding-seoul", hubType: "wedding", sido: "seoul" },
   { slug: "wedding-gyeonggi", hubType: "wedding", sido: "gyeonggi" },
-  // 2026-11-30 추가: 게시 장소가 이미 있는 경북·인천 예식장과 울산 장례식장의 고립 해소.
+  // 2026-11-30 추가: 게시 장소가 이미 있는 경북·인천 예식장과 울산 장례식장의 고립 해소,
+  // 및 전국 수집 확장에 맞춘 부산 예식장·충청·호남·강원·제주 허브 선반영 (구성원 0인 허브는 자동 비노출).
   // (기업·사업장 허브 corporate-ulsan은 소비자 검색 집중을 위해 2026-11-30 제외)
   { slug: "wedding-gyeongbuk", hubType: "wedding", sido: "gyeongbuk" },
   { slug: "wedding-incheon", hubType: "wedding", sido: "incheon" },
   { slug: "funeral-ulsan", hubType: "funeral", sido: "ulsan" },
+  { slug: "wedding-busan", hubType: "wedding", sido: "busan" },
+  { slug: "funeral-gwangju", hubType: "funeral", sido: "gwangju" },
+  { slug: "wedding-gwangju", hubType: "wedding", sido: "gwangju" },
+  { slug: "funeral-daejeon", hubType: "funeral", sido: "daejeon" },
+  { slug: "wedding-daejeon", hubType: "wedding", sido: "daejeon" },
+  { slug: "funeral-sejong", hubType: "funeral", sido: "sejong" },
+  { slug: "wedding-sejong", hubType: "wedding", sido: "sejong" },
+  { slug: "funeral-gangwon", hubType: "funeral", sido: "gangwon" },
+  { slug: "wedding-gangwon", hubType: "wedding", sido: "gangwon" },
+  { slug: "funeral-chungbuk", hubType: "funeral", sido: "chungbuk" },
+  { slug: "wedding-chungbuk", hubType: "wedding", sido: "chungbuk" },
+  { slug: "funeral-chungnam", hubType: "funeral", sido: "chungnam" },
+  { slug: "wedding-chungnam", hubType: "wedding", sido: "chungnam" },
+  { slug: "funeral-jeonbuk", hubType: "funeral", sido: "jeonbuk" },
+  { slug: "wedding-jeonbuk", hubType: "wedding", sido: "jeonbuk" },
+  { slug: "funeral-jeonnam", hubType: "funeral", sido: "jeonnam" },
+  { slug: "wedding-jeonnam", hubType: "wedding", sido: "jeonnam" },
+  { slug: "funeral-jeju", hubType: "funeral", sido: "jeju" },
+  { slug: "wedding-jeju", hubType: "wedding", sido: "jeju" },
 ]
 
 export function findHubBySlug(slug: string): HubDefinition | undefined {

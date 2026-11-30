@@ -111,17 +111,18 @@ const SEOUL_WEDDING = pageDto({ slug: "w-se-1", name: "웨딩시그니처", cate
 const SEOUL_CORPORATE = pageDto({ slug: "c-se-1", name: "서울제조 본사", category: "제조", region: "서울", district: "중구", address: "서울 중구 7" })
 const FIXTURE_PAGE = pageDto({ slug: "fixture-1", name: "합성장례식장", category: "funeral", region: "경남", district: "창원시", dataOrigin: "fixture" })
 
-describe("수도권·광역시 허브 (2026-11-26 추가)", () => {
-  it("places metro pages into their new hubs and keeps out-of-list combinations out", () => {
+describe("수도권·광역시 및 전국 확장 허브", () => {
+  it("places metro and nationwide funeral/wedding pages into their hubs and keeps corporate out", () => {
     const { byHub, diagnostics } = groupPagesByHub([GYEONGGI_FUNERAL, SEOUL_WEDDING, SEOUL_CORPORATE, GANGWON_FUNERAL, FIXTURE_PAGE])
     expect(byHub.get("funeral-gyeonggi")?.map((page) => page.slug)).toEqual(["f-gg-1"])
     expect(byHub.get("wedding-seoul")?.map((page) => page.slug)).toEqual(["w-se-1"])
-    // 서울 기업·강원 장례는 목록에 없는 조합 — 허브를 만들지 않고 진단으로만 남긴다.
+    expect(byHub.get("funeral-gangwon")?.map((page) => page.slug)).toEqual(["f-gw-1"])
+    // 기업 허브는 제외되어 진단으로만 남긴다.
     expect(diagnostics.map((entry) => [entry.path, entry.reason])).toEqual([
       ["/places/c-se-1", "no-active-hub"],
-      ["/places/f-gw-1", "no-active-hub"],
     ])
     expect(hubForPage(GYEONGGI_FUNERAL)?.slug).toBe("funeral-gyeonggi")
+    expect(hubForPage(GANGWON_FUNERAL)?.slug).toBe("funeral-gangwon")
     expect(hubForPage(SEOUL_CORPORATE)).toBeNull()
   })
 
@@ -166,12 +167,12 @@ describe("published 자동 그룹핑", () => {
     expect([...byHub.keys()].sort()).toEqual([...P1_HUBS.map((hub) => hub.slug)].sort())
   })
 
-  it("emits diagnostics instead of guessing — 일반 호텔·P1 밖 지역", () => {
-    const { byHub, diagnostics } = groupPagesByHub([ICSQUARE_HOTEL, GANGWON_FUNERAL])
+  it("emits diagnostics instead of guessing — 일반 호텔·기업 허브 제외", () => {
+    const { byHub, diagnostics } = groupPagesByHub([ICSQUARE_HOTEL, SEOUL_CORPORATE])
     expect([...byHub.values()].flat()).toHaveLength(0)
     expect(diagnostics).toEqual([
       { path: "/places/h-gn-1", name: "아이스퀘어호텔", reason: "hub-type-unresolved" },
-      { path: "/places/f-gw-1", name: "춘천장례식장", reason: "no-active-hub" },
+      { path: "/places/c-se-1", name: "서울제조 본사", reason: "no-active-hub" },
     ])
   })
 
@@ -232,8 +233,10 @@ describe("sitemap·활성 조건·문구", () => {
   })
 
   it("builds hub identity: the fixed hub list, stable slugs and anchors", () => {
-    // 장례식장·예식장 중심 15개 허브 (기업 허브 제외).
-    expect(P1_HUBS.map((hub) => hub.slug)).toEqual([
+    // 장례식장·예식장 전국 17개 시/도 34개 허브 (기업 허브 제외).
+    expect(P1_HUBS).toHaveLength(34)
+    expect(P1_HUBS.some((hub) => hub.hubType === "corporate")).toBe(false)
+    expect(P1_HUBS.map((hub) => hub.slug).slice(0, 15)).toEqual([
       "funeral-gyeongbuk", "funeral-gyeongnam", "funeral-daegu", "wedding-gyeongnam", "wedding-daegu", "wedding-ulsan",
       "funeral-seoul", "funeral-gyeonggi", "funeral-busan", "funeral-incheon", "wedding-seoul", "wedding-gyeonggi",
       "wedding-gyeongbuk", "wedding-incheon", "funeral-ulsan",

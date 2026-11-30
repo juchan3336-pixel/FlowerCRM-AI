@@ -32,7 +32,28 @@ const MAX_CONSECUTIVE_NO_CANDIDATE_BY_CATEGORY = 10;
 const MAX_CONSECUTIVE_NO_CANDIDATE_BY_COMBO = 5;
 const PLAYWRIGHT_RESULT_LIMIT = 15;
 
-const REGIONS = ["부산", "김해", "양산", "창원", "울산", "경남", "대구", "경북", "서울", "경기", "인천"];
+const REGIONS = [
+  "부산",
+  "김해",
+  "양산",
+  "창원",
+  "울산",
+  "경남",
+  "대구",
+  "경북",
+  "서울",
+  "경기",
+  "인천",
+  "광주",
+  "대전",
+  "세종",
+  "강원",
+  "충북",
+  "충남",
+  "전북",
+  "전남",
+  "제주",
+];
 const CATEGORIES = [
   "건설회사",
   "종합건설",
@@ -122,7 +143,7 @@ const KEYWORDS = {
   요양병원: ["요양병원", "재활병원", "노인병원"],
   의원: ["의원", "내과", "정형외과", "치과", "한의원"],
   동물병원: ["동물병원", "반려동물병원", "애견병원"],
-  장례식장: ["장례식장", "장례문화원", "추모공원", "상조"],
+  장례식장: ["장례식장", "장례문화원", "장례예식장", "병원장례식장"],
   법무법인: ["법무법인", "변호사", "법률사무소"],
   법률사무소: ["법률사무소", "변호사사무실", "변호사"],
   세무법인: ["세무법인", "세무사", "세무사무소"],
@@ -131,7 +152,7 @@ const KEYWORDS = {
   회계사무소: ["회계사무소", "회계사", "공인회계사"],
   호텔: ["호텔", "비즈니스호텔", "관광호텔", "리조트"],
   리조트펜션: ["리조트", "펜션", "풀빌라", "관광숙박"],
-  웨딩홀: ["웨딩홀", "예식장", "컨벤션웨딩", "웨딩컨벤션"],
+  웨딩홀: ["웨딩홀", "예식장", "컨벤션웨딩", "웨딩컨벤션", "웨딩하우스"],
   제조업: ["제조업", "제조업체", "공장", "기계제조", "금속제조", "식품제조", "화학제조"],
   제조공장: ["제조공장", "생산공장", "공장"],
   기계금속제조: ["기계제조", "금속제조", "산업기계", "금속가공"],
@@ -1766,11 +1787,23 @@ function duplicateKey(companyName, phone) {
     .replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\s+/g, "")}|${normalizePhone(phone)}`;
 }
 
+const REGION_ADDRESS_ALIASES = {
+  경남: ["경남", "경상남도"],
+  경북: ["경북", "경상북도"],
+  경기: ["경기", "경기도"],
+  강원: ["강원", "강원도", "강원특별자치도"],
+  충북: ["충북", "충청북도"],
+  충남: ["충남", "충청남도"],
+  전북: ["전북", "전라북도", "전북특별자치도"],
+  전남: ["전남", "전라남도"],
+  제주: ["제주", "제주도", "제주특별자치도"],
+  세종: ["세종", "세종특별자치시"],
+};
+
 function isRegionMatch(region, address = "") {
   if (!address) return true;
-  if (region === "경남") return address.includes("경남");
-  if (region === "경북") return address.includes("경북");
-  if (region === "경기") return address.includes("경기");
+  const aliases = REGION_ADDRESS_ALIASES[region];
+  if (aliases) return aliases.some((token) => address.includes(token));
   return address.includes(region);
 }
 

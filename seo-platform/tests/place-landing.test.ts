@@ -233,6 +233,18 @@ describe("wedding landing copy (중앙 판정 재사용)", () => {
     expect(bodyText).not.toContain("축 발전")
   })
 
+  it("routes detailCategory 웨딩홀/예식장 places without '웨딩' in the name to the wedding variant", () => {
+    const brandedWedding = makePage({
+      slug: "area-seoul-gangnamgu-bilradeujidi-nonhyeon",
+      place: { name: "빌라드지디 논현", category: "숙박/행사", detailCategory: "웨딩홀 / 예식장" },
+      title: "빌라드지디 논현 축하화환 주문 안내",
+    })
+    const copy = buildPlaceLandingCopy(brandedWedding)
+    expect(copy.kind).toBe("wedding")
+    expect(copy.eyebrowLabel).toContain("예식장 꽃배달")
+    expect(copy.situationTitle).toBe("예식 축하화환, 이렇게 보내세요")
+  })
+
   it("keeps the ENTIRE wedding page HTML free of 근조·조문·장례 (상품 카드·공통 문구·대체 FAQ 포함)", () => {
     // Given: 콘텐츠 FAQ가 비어 있어 대체 FAQ까지 렌더되는 예식장 페이지 (가장 넓은 표면).
     const markup = renderToStaticMarkup(createElement(PlaceLanding, { page: weddingPage }))

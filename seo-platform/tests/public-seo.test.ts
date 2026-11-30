@@ -8,6 +8,7 @@ import {
   buildJsonLdObjects,
   buildRobotsConfig,
   buildSitemapEntries,
+  ensurePlaceNameInTitle,
   filterSitemapIncludablePages,
   findPublicPageByTypeAndSlug,
   listPublishedPublicPages,
@@ -282,5 +283,26 @@ describe("public SEO data foundation", () => {
     // Then: no leaks are detected and pages without overrides use the default CTA.
     expect(scan).toEqual({ ok: true, leaks: [] })
     expect(pages.every((page) => page.ctaUrl.startsWith("https://팔도플라워.com"))).toBe(true)
+  })
+
+  it("prefixes missing facility names onto DB place titles and keeps same-origin root in BreadcrumbList", () => {
+    expect(ensurePlaceNameInTitle("부산 해운대구 호텔·행사장 축하화환 보내는 방법", "파라다이스호텔부산")).toBe(
+      "파라다이스호텔부산 — 부산 해운대구 호텔·행사장 축하화환 보내는 방법",
+    )
+    // 공백 표기만 다른 경우 이미 시설명이 포함된 것으로 본다.
+    expect(ensurePlaceNameInTitle("대구시민전문 장례식장 화환 주문 정보", "대구시민전문장례식장")).toBe(
+      "대구시민전문 장례식장 화환 주문 정보",
+    )
+    expect(ensurePlaceNameInTitle("기존 제목", null)).toBe("기존 제목")
+
+    const page = findPublicPageByTypeAndSlug(PUBLIC_SEO_FIXTURES, "funeral", "funeral-seoul-seocho")
+    expect(page).toBeDefined()
+    if (page === undefined) {
+      return
+    }
+    const breadcrumb = buildJsonLdObjects(page).find((item) => item["@type"] === "BreadcrumbList")
+    const firstItem = (breadcrumb?.["itemListElement"] as readonly { name: string; item: string }[] | undefined)?.[0]
+    expect(firstItem?.name).toBe("홈")
+    expect(firstItem?.item).toBe(buildCanonicalUrl("http://localhost:3000", "/"))
   })
 })

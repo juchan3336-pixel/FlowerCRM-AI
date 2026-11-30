@@ -1,7 +1,7 @@
 import Image from "next/image"
+import Link from "next/link"
 
 import { COARSE_ADDRESS_OFFICIAL_SITE_NOTICE, isCoarseAddressOnlySlug } from "@/lib/public-seo/address-visibility"
-import { DEFAULT_ORDER_URL } from "@/lib/public-seo/fixtures"
 import {
   HERO_INTAKE_NOTICE,
   HERO_TRUST_LINE,
@@ -68,9 +68,9 @@ export function PlaceLanding({ page, hubLink = null, relatedPlaces = [], hubInde
         <nav aria-label="breadcrumb" className="pt-6 text-xs text-[var(--pl-soft)]">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <a className="transition-colors duration-150 hover:text-[var(--pl-navy)]" href={DEFAULT_ORDER_URL}>
+              <Link className="transition-colors duration-150 hover:text-[var(--pl-navy)]" href="/">
                 홈
-              </a>
+              </Link>
             </li>
             {hubIndexHref !== null && hubLink !== null ? (
               <>

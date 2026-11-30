@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     default: PUBLIC_BRAND_NAME,
     template: `%s | ${PUBLIC_BRAND_NAME}`,
   },
-  description: "Supabase-backed SEO platform foundation for 팔도플라워 local pages.",
+  description: "장례식장 근조화환, 예식장·행사 축하화환, 기업·사업장 축하화환 주문 전 확인할 장소 정보를 안내하는 팔도플라워 서비스입니다.",
   robots: { index: true, follow: true },
   verification: {
     google: process.env["GOOGLE_SITE_VERIFICATION"],

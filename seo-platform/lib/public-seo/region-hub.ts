@@ -79,10 +79,13 @@ export function resolveSidoCode(input: RegionResolverInput): SidoCode | null {
 
 export type HubType = "funeral" | "wedding" | "corporate"
 
-// celebration 안에서 예식장(행사장)임을 보여주는 명칭 근거 — 근거 없는 일반 호텔·숙박은 허브 대상이 아니다.
+// celebration 안에서 예식장(행사장)임을 보여주는 근거 —
+// ① 업체명 근거(웨딩·예식·컨벤션 등) ② DB 세부업종 근거(웨딩홀·예식장).
+// 둘 다 없는 일반 호텔·숙박은 허브 대상이 아니다 (diagnostic).
 const WEDDING_VENUE_PATTERN = /(웨딩|예식|컨벤션|연회|뷔페|부페)/
+const WEDDING_DETAIL_CATEGORY_PATTERN = /(웨딩홀|예식장)/
 
-export function resolveHubType(place: Readonly<{ name: string; category: string }>): HubType | null {
+export function resolveHubType(place: Readonly<{ name: string; category: string; detailCategory?: string | null }>): HubType | null {
   const mode = contentModeForCategory(place.category)
   if (mode === "condolence") {
     return "funeral"
@@ -95,12 +98,18 @@ export function resolveHubType(place: Readonly<{ name: string; category: string 
     if (isLodgingFacilityName(place.name)) {
       return null
     }
-    return WEDDING_VENUE_PATTERN.test(place.name) ? "wedding" : null
+    if (WEDDING_VENUE_PATTERN.test(place.name)) {
+      return "wedding"
+    }
+    if (place.detailCategory != null && WEDDING_DETAIL_CATEGORY_PATTERN.test(place.detailCategory)) {
+      return "wedding"
+    }
+    return null
   }
   return null
 }
 
-// ── 허브 정의 (고정 목록 13개) ────────────────────────────────────
+// ── 허브 정의 (고정 목록 16개) ────────────────────────────────────
 
 export type HubDefinition = {
   readonly slug: string
@@ -125,6 +134,10 @@ export const P1_HUBS: readonly HubDefinition[] = [
   { slug: "funeral-incheon", hubType: "funeral", sido: "incheon" },
   { slug: "wedding-seoul", hubType: "wedding", sido: "seoul" },
   { slug: "wedding-gyeonggi", hubType: "wedding", sido: "gyeonggi" },
+  // 2026-11-30 추가: 게시 장소가 이미 있는 경북·인천 예식장과 울산 장례식장의 고립 해소.
+  { slug: "wedding-gyeongbuk", hubType: "wedding", sido: "gyeongbuk" },
+  { slug: "wedding-incheon", hubType: "wedding", sido: "incheon" },
+  { slug: "funeral-ulsan", hubType: "funeral", sido: "ulsan" },
 ]
 
 export function findHubBySlug(slug: string): HubDefinition | undefined {

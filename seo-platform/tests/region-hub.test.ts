@@ -84,13 +84,16 @@ describe("허브 업종 resolver — contentMode 재사용", () => {
     expect(resolveHubType({ name: "KPX케미칼 울산공장", category: "제조" })).toBe("corporate")
   })
 
-  it("keeps celebration places only with wedding-venue evidence in the name", () => {
+  it("keeps celebration places with wedding-venue evidence in the name or detailCategory", () => {
     expect(resolveHubType({ name: "MH컨벤션웨딩홀", category: "숙박/행사" })).toBe("wedding")
     expect(resolveHubType({ name: "W웨딩 양산점", category: "숙박/행사" })).toBe("wedding")
-    // 일반 호텔 — 예식장 근거 없음 → 허브 대상 아님.
-    expect(resolveHubType({ name: "아이스퀘어호텔", category: "호텔" })).toBeNull()
-    // 펜션 분리 정책 유지 — 어떤 경로로든 남아 있어도 허브에 넣지 않는다.
-    expect(resolveHubType({ name: "까사까미노펜션", category: "숙박/행사" })).toBeNull()
+    // 업체명에 '웨딩·예식'이 없어도 DB detailCategory가 웨딩홀/예식장이면 예식장 허브에 편입한다.
+    expect(resolveHubType({ name: "빌라드지디 논현", category: "숙박/행사", detailCategory: "웨딩홀 / 예식장" })).toBe("wedding")
+    expect(resolveHubType({ name: "더파티움 안양", category: "숙박/행사", detailCategory: "웨딩홀 / 예식장" })).toBe("wedding")
+    // 일반 호텔 — 예식장 명칭·세부업종 근거 없음 → 허브 대상 아님.
+    expect(resolveHubType({ name: "아이스퀘어호텔", category: "호텔", detailCategory: "호텔 / 호텔" })).toBeNull()
+    // 펜션 분리 정책 유지 — detailCategory가 웨딩홀이어도 숙박시설명은 허브에 넣지 않는다.
+    expect(resolveHubType({ name: "까사까미노펜션", category: "숙박/행사", detailCategory: "웨딩홀 / 예식장" })).toBeNull()
     // 모드 미지원 업종.
     expect(resolveHubType({ name: "부산대학교병원", category: "hospital" })).toBeNull()
   })
@@ -230,10 +233,11 @@ describe("sitemap·활성 조건·문구", () => {
   })
 
   it("builds hub identity: the fixed hub list, stable slugs and anchors", () => {
-    // 기존 7개 slug는 그대로이고(주소 불변), 수도권·광역시 6개가 뒤에 붙는다.
+    // 기존 7개 slug는 그대로이고(주소 불변), 수도권·광역시 6개와 경북·인천 예식장·울산 장례 3개가 뒤에 붙는다.
     expect(P1_HUBS.map((hub) => hub.slug)).toEqual([
       "funeral-gyeongbuk", "funeral-gyeongnam", "funeral-daegu", "wedding-gyeongnam", "wedding-daegu", "wedding-ulsan", "corporate-ulsan",
       "funeral-seoul", "funeral-gyeonggi", "funeral-busan", "funeral-incheon", "wedding-seoul", "wedding-gyeonggi",
+      "wedding-gyeongbuk", "wedding-incheon", "funeral-ulsan",
     ])
     expect(new Set(P1_HUBS.map((hub) => `${hub.hubType}:${hub.sido}`)).size).toBe(P1_HUBS.length)
     const seoulFuneral = findHubBySlug("funeral-seoul")

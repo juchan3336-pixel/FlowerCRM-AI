@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { DEFAULT_ORDER_URL } from "@/lib/public-seo/fixtures"
 import { listPublishedPlacePages } from "@/lib/public-seo/place-pages"
 import { buildCanonicalUrl } from "@/lib/public-seo/public-pages"
 import {
@@ -57,9 +57,9 @@ export default async function HubIndexPage() {
         <nav aria-label="breadcrumb" className="text-sm text-[var(--text-secondary)]">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <a className="transition-colors duration-150 ease-out hover:text-[var(--accent-primary)]" href={DEFAULT_ORDER_URL}>
+              <Link className="transition-colors duration-150 ease-out hover:text-[var(--accent-primary)]" href="/">
                 홈
-              </a>
+              </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" className="font-semibold text-[var(--text-primary)]">
@@ -130,7 +130,7 @@ function buildHubIndexJsonLd(summaries: readonly ActiveHubSummary[], canonicalUr
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "홈", item: DEFAULT_ORDER_URL },
+        { "@type": "ListItem", position: 1, name: "홈", item: buildCanonicalUrl(siteUrl, "/") },
         { "@type": "ListItem", position: 2, name: HUB_INDEX_TITLE, item: canonicalUrl },
       ],
     },

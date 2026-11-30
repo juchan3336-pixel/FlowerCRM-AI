@@ -65,18 +65,41 @@ export async function listVerificationQueueCandidates(limitPerMode = 20): Promis
   const filtered: PlaceRow[] = []
   const seenNames = new Set<string>()
   for (const mode of QUEUE_MODES) {
-    const { data: places, error } = await client
-      .from("places")
-      .select("*")
-      .eq("status", "draft")
-      .is("official_verification_status", null)
-      .not("homepage", "is", null)
-      .not("address", "is", null)
-      .in("category", [...categoriesForMode(mode)])
-      .order("collected_at", { ascending: false, nullsFirst: false })
-      .limit(200)
-    if (error !== null) {
-      throw new Error(`Failed to list verification queue candidates: ${error.message}`)
+    const modeCategories = [...categoriesForMode(mode)]
+    // celebration 모드에서는 펜션·일반 숙박에 밀리지 않도록 실제 예식장·웨딩홀(detail_category 근거)을 먼저 추출한다.
+    const places: PlaceRow[] = []
+    if (mode === "celebration") {
+      const { data: weddingPlaces, error: weddingError } = await client
+        .from("places")
+        .select("*")
+        .eq("status", "draft")
+        .is("official_verification_status", null)
+        .not("homepage", "is", null)
+        .not("address", "is", null)
+        .in("category", modeCategories)
+        .or("detail_category.ilike.%웨딩%,detail_category.ilike.%예식%")
+        .order("collected_at", { ascending: false, nullsFirst: false })
+        .limit(200)
+      if (weddingError !== null) {
+        throw new Error(`Failed to list verification queue candidates: ${weddingError.message}`)
+      }
+      places.push(...weddingPlaces)
+    }
+    if (places.length < limitPerMode * 3) {
+      const { data: generalPlaces, error } = await client
+        .from("places")
+        .select("*")
+        .eq("status", "draft")
+        .is("official_verification_status", null)
+        .not("homepage", "is", null)
+        .not("address", "is", null)
+        .in("category", modeCategories)
+        .order("collected_at", { ascending: false, nullsFirst: false })
+        .limit(200)
+      if (error !== null) {
+        throw new Error(`Failed to list verification queue candidates: ${error.message}`)
+      }
+      places.push(...generalPlaces)
     }
     let kept = 0
     for (const place of places) {

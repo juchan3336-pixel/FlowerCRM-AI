@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { PlaceLanding, type PlaceHubLink, type RelatedPlaceLink } from "@/components/public/place-landing"
-import { buildCanonicalUrl, buildJsonLdObjects, publicPageRobots, type BreadcrumbHubCrumb } from "@/lib/public-seo/public-pages"
+import { buildPlaceLandingCopy, PLACE_LANDING_HERO_IMAGES } from "@/lib/public-seo/landing-copy"
+import { buildCanonicalUrl, buildJsonLdObjects, buildPlaceMetaDescription, ensurePlaceNameInTitle, publicPageRobots, type BreadcrumbHubCrumb } from "@/lib/public-seo/public-pages"
 import { findPublishedPlacePageBySlug, listPublishedPlacePages } from "@/lib/public-seo/place-pages"
 import { HUB_INDEX_PATH, HUB_INDEX_TITLE, hubForPage, hubPath, hubTitle, pickRelatedPlaces } from "@/lib/public-seo/region-hub"
 import type { PublicPageDto } from "@/lib/public-seo/types"
@@ -30,17 +31,31 @@ export async function generateMetadata({ params }: PlacesPageProps): Promise<Met
     }
   }
 
+  const title = ensurePlaceNameInTitle(page.title, page.dataOrigin === "database" ? page.place?.name ?? null : null)
+  const description = buildPlaceMetaDescription(page)
+  const heroImage = PLACE_LANDING_HERO_IMAGES[buildPlaceLandingCopy(page).kind]
+  const ogImageUrl = buildCanonicalUrl(getPublicSiteUrl(), heroImage.src)
+
   return {
-    title: page.title,
-    description: page.description,
+    title,
+    description,
     // 합성 fixture 페이지는 noindex — 실제 DB 게시 페이지만 layout 기본(index)을 따른다.
     robots: publicPageRobots(page),
     alternates: { canonical: page.canonicalUrl },
     openGraph: {
-      title: page.title,
-      description: page.description,
+      title,
+      description,
       url: page.canonicalUrl,
+      siteName: "팔도플라워",
+      locale: "ko_KR",
       type: "website",
+      images: [{ url: ogImageUrl, alt: heroImage.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
     },
   }
 }

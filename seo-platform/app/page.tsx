@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: ROOT_DOCUMENT_TITLE },
     description: ROOT_DESCRIPTION,
     alternates: { canonical: canonicalUrl },
-    openGraph: { title: ROOT_DOCUMENT_TITLE, description: ROOT_DESCRIPTION, url: canonicalUrl, type: "website" },
+    openGraph: { title: ROOT_DOCUMENT_TITLE, description: ROOT_DESCRIPTION, url: canonicalUrl, siteName: "팔도플라워", locale: "ko_KR", type: "website" },
   }
 }
 

@@ -6,6 +6,7 @@ import type { PublicPlacePagesRepository } from "@/lib/public-seo/place-pages"
 import {
   buildCanonicalUrl,
   buildJsonLdObjects,
+  buildPlaceMetaDescription,
   buildRobotsConfig,
   buildSitemapEntries,
   ensurePlaceNameInTitle,
@@ -304,5 +305,42 @@ describe("public SEO data foundation", () => {
     const firstItem = (breadcrumb?.["itemListElement"] as readonly { name: string; item: string }[] | undefined)?.[0]
     expect(firstItem?.name).toBe("홈")
     expect(firstItem?.item).toBe(buildCanonicalUrl("http://localhost:3000", "/"))
+
+    // LocalBusiness JSON-LD는 PostalAddress 구조와 canonical url + sameAs(공식 홈페이지)를 사용한다.
+    const localBusiness = buildJsonLdObjects(page).find((item) => item["@type"] === "LocalBusiness")
+    expect(localBusiness?.["url"]).toBe(page.canonicalUrl)
+    expect(localBusiness?.["sameAs"]).toBe("https://funeral.example.com")
+    expect(localBusiness?.["address"]).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "서울 서초구 반포대로 222",
+      addressLocality: "서초구",
+      addressRegion: "서울 서초구",
+      addressCountry: "KR",
+    })
+  })
+
+  it("enriches short DB place meta descriptions with verified public address without duplicating it", () => {
+    expect(
+      buildPlaceMetaDescription({
+        dataOrigin: "database",
+        description: "호메르스호텔 축하화환 주문 전 확인 사항과 주문 방법을 안내합니다.",
+        address: "부산 수영구 광안해변로 217",
+      }),
+    ).toBe("호메르스호텔 축하화환 주문 전 확인 사항과 주문 방법을 안내합니다. 위치: 부산 수영구 광안해변로 217.")
+    // 이미 주소가 들어 있거나 길이가 충분하면(65자 이상) 원문을 유지한다.
+    expect(
+      buildPlaceMetaDescription({
+        dataOrigin: "database",
+        description: "부산 수영구 광안해변로 217 호메르스호텔 축하화환 안내입니다.",
+        address: "부산 수영구 광안해변로 217",
+      }),
+    ).toBe("부산 수영구 광안해변로 217 호메르스호텔 축하화환 안내입니다.")
+    expect(
+      buildPlaceMetaDescription({
+        dataOrigin: "fixture",
+        description: "짧은 설명",
+        address: "부산 수영구 광안해변로 217",
+      }),
+    ).toBe("짧은 설명")
   })
 })

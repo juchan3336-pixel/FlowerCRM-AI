@@ -125,9 +125,7 @@ function toPublicPageDto(record: PublicSeoSource): PublicPageDto {
     path: record.path,
     dataOrigin: record.dataOrigin ?? "fixture",
     // 편집 본문이 제목·메타 설명을 정한 장소는 그 값을 쓴다 (출처로 확인한 사실만 담긴 문장).
-    // DB 게시 장소인데 제목에 시설명이 빠져 있으면(예: "부산 해운대구 호텔·행사장 축하화환 보내는 방법")
-    // 시설명을 앞에 붙여 검색어 일치도와 클릭률을 보완한다.
-    title: editorial?.seo?.title ?? ensurePlaceNameInTitle(record.title, record.dataOrigin === "database" ? record.place?.name ?? null : null),
+    title: editorial?.seo?.title ?? record.title,
     description: publicText(editorial?.seo?.metaDescription ?? record.description),
     // canonical은 저장값을 그대로 내보내지 않고 공개 origin + path로 다시 만든다.
     // 저장값은 상대 경로(장소 행)와 구식 절대 URL(fixture)이 섞여 있어, 여기서 절대화해야
@@ -225,15 +223,43 @@ function buildWebPageJsonLd(page: PublicPageDto): JsonLdObject {
   }
 }
 
+// 메타 설명이 짧을 때(<65자) DB 게시 장소의 공개 주소를 사실 그대로 덧붙여 검색 스니펫과 지역 키워드 일치를 보강한다.
+// 주소가 이미 본문에 있거나 fixture 페이지면 원문을 그대로 반환한다.
+export function buildPlaceMetaDescription(page: Readonly<{ dataOrigin: PublicPageDto["dataOrigin"]; description: string; address: string | null }>): string {
+  const base = page.description.trim()
+  const address = (page.address ?? "").trim()
+  if (page.dataOrigin !== "database" || address.length === 0 || base.length >= 65) {
+    return base
+  }
+  const compactBase = base.replace(/\s+/g, "")
+  const compactAddress = address.replace(/\s+/g, "")
+  if (compactBase.includes(compactAddress)) {
+    return base
+  }
+  const joined = `${base} 위치: ${address}.`
+  return joined.length <= 160 ? joined : base
+}
+
 function buildLocalBusinessJsonLd(page: PublicPageDto): JsonLdObject {
+  const postalAddress =
+    page.address === null
+      ? null
+      : {
+          "@type": "PostalAddress",
+          streetAddress: page.address,
+          ...(page.district !== null ? { addressLocality: page.district } : {}),
+          ...(page.region !== null ? { addressRegion: page.region } : {}),
+          addressCountry: "KR",
+        }
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: page.place?.name ?? page.title,
     description: page.description,
-    url: page.homepage ?? page.canonicalUrl,
-    address: page.address,
-    areaServed: page.region,
+    url: page.canonicalUrl,
+    ...(page.homepage !== null ? { sameAs: page.homepage } : {}),
+    ...(postalAddress !== null ? { address: postalAddress } : {}),
+    ...(page.region !== null ? { areaServed: page.region } : {}),
   }
 }
 

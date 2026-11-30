@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: HubPageProps): Promise<Metada
     title: copy.metaTitle,
     description: copy.metaDescription,
     alternates: { canonical: canonicalUrl },
-    openGraph: { title: copy.metaTitle, description: copy.metaDescription, url: canonicalUrl, type: "website" },
+    openGraph: { title: copy.metaTitle, description: copy.metaDescription, url: canonicalUrl, siteName: "팔도플라워", locale: "ko_KR", type: "website" },
   }
 }
 

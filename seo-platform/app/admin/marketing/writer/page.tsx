@@ -43,6 +43,7 @@ export default async function MarketingWriterPage({ searchParams }: Readonly<{ s
   const selection = resolveMarketingAiSelection({
     MARKETING_AI_PROVIDER: process.env["MARKETING_AI_PROVIDER"],
     OPENAI_API_KEY: process.env["OPENAI_API_KEY"],
+    MARKETING_OPENAI_MODEL: process.env["MARKETING_OPENAI_MODEL"],
     OPENAI_MODEL: process.env["OPENAI_MODEL"],
   })
 
@@ -175,7 +176,7 @@ export function MarketingWriterContent({
         ) : (
           <p className="p-5 text-sm leading-6 text-[var(--text-primary)]">
             광고 AI가 꺼져 있습니다. Vercel 환경 변수 <code className="font-mono text-xs">MARKETING_AI_PROVIDER=openai</code>,{" "}
-            <code className="font-mono text-xs">OPENAI_API_KEY</code>, <code className="font-mono text-xs">OPENAI_MODEL</code>을 확인해 주세요.
+            <code className="font-mono text-xs">OPENAI_API_KEY</code>, <code className="font-mono text-xs">MARKETING_OPENAI_MODEL</code>을 확인해 주세요.
           </p>
         )}
       </Panel>

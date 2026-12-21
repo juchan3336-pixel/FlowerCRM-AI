@@ -10,6 +10,7 @@ import type { MarketingChannelCode } from "../types"
 export type MarketingAiEnvironment = {
   readonly MARKETING_AI_PROVIDER?: string | undefined
   readonly OPENAI_API_KEY?: string | undefined
+  readonly MARKETING_OPENAI_MODEL?: string | undefined
   readonly OPENAI_MODEL?: string | undefined
 }
 
@@ -63,7 +64,7 @@ export function resolveMarketingAiSelection(env: MarketingAiEnvironment): Market
   if (apiKey.length === 0) {
     return { kind: "misconfigured", reason: "api-key-missing" }
   }
-  const model = env.OPENAI_MODEL?.trim() ?? ""
+  const model = env.MARKETING_OPENAI_MODEL?.trim() || (env.OPENAI_MODEL?.trim() ?? "")
   if (model.length === 0) {
     return { kind: "misconfigured", reason: "model-missing" }
   }

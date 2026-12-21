@@ -43,6 +43,7 @@ export default async function MarketingCampaignPage({
   const selection = resolveMarketingAiSelection({
     MARKETING_AI_PROVIDER: process.env["MARKETING_AI_PROVIDER"],
     OPENAI_API_KEY: process.env["OPENAI_API_KEY"],
+    MARKETING_OPENAI_MODEL: process.env["MARKETING_OPENAI_MODEL"],
     OPENAI_MODEL: process.env["OPENAI_MODEL"],
   })
 
@@ -174,7 +175,7 @@ export function MarketingCampaignContent({
             <ul className="mt-2 list-disc pl-5 font-mono text-xs">
               <li>MARKETING_AI_PROVIDER = openai</li>
               <li>OPENAI_API_KEY = (OpenAI 키)</li>
-              <li>OPENAI_MODEL = gpt-6-luna</li>
+              <li>MARKETING_OPENAI_MODEL = gpt-6-luna</li>
             </ul>
           </div>
         )}

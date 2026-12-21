@@ -429,7 +429,7 @@ describe("화면", () => {
       const markup = await render({ status, requestKey: "" })
       expect(markup).not.toContain("AI 초안 1편 만들기")
       expect(markup).toContain("MARKETING_AI_PROVIDER = openai")
-      expect(markup).toContain("OPENAI_MODEL = gpt-6-luna")
+      expect(markup).toContain("MARKETING_OPENAI_MODEL = gpt-6-luna")
     }
     expect(await render(undefined)).toContain("AI 자동 생성이 아직 꺼져 있습니다.")
   })

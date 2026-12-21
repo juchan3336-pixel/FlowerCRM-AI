@@ -22,6 +22,7 @@ export type MarketingAiSelection =
 
 // 모델 단가 (USD, 100만 토큰당). 여기에 없는 모델은 비용 상한을 계산할 수 없으므로 호출하지 않는다.
 const PRICING_PER_MILLION_TOKENS_USD: Readonly<Record<string, { readonly input: number; readonly output: number }>> = {
+  "gpt-6-luna": { input: 0.1, output: 0.5 },
   "gpt-4o": { input: 2.5, output: 10 },
   "gpt-4o-mini": { input: 0.15, output: 0.6 },
   "gpt-4.1": { input: 2, output: 8 },
@@ -290,7 +291,9 @@ export async function requestOpenAiJson(options: OpenAiProviderOptions, messages
     const response = await fetchImpl(ENDPOINT, {
       method: "POST",
       headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({ model: options.model, messages, temperature: 0.6, max_tokens: maxOutputTokens, response_format: { type: "json_object" } }),
+      body: JSON.stringify({ model: options.model, messages, ...(options.model === "gpt-6-luna"
+        ? { reasoning_effort: "none", max_completion_tokens: maxOutputTokens }
+        : { temperature: 0.6, max_tokens: maxOutputTokens }), response_format: { type: "json_object" } }),
       signal: controller.signal,
     })
     status = response.status

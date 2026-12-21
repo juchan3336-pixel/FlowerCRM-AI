@@ -174,7 +174,7 @@ export function MarketingCampaignContent({
             <ul className="mt-2 list-disc pl-5 font-mono text-xs">
               <li>MARKETING_AI_PROVIDER = openai</li>
               <li>OPENAI_API_KEY = (OpenAI 키)</li>
-              <li>OPENAI_MODEL = gpt-4.1-mini</li>
+              <li>OPENAI_MODEL = gpt-6-luna</li>
             </ul>
           </div>
         )}

@@ -129,6 +129,7 @@ export async function generateDraftAction(formData: FormData): Promise<never> {
   const selection = resolveMarketingAiSelection({
     MARKETING_AI_PROVIDER: process.env["MARKETING_AI_PROVIDER"],
     OPENAI_API_KEY: process.env["OPENAI_API_KEY"],
+    MARKETING_OPENAI_MODEL: process.env["MARKETING_OPENAI_MODEL"],
     OPENAI_MODEL: process.env["OPENAI_MODEL"],
   })
   if (selection.kind !== "openai") {
@@ -165,6 +166,7 @@ export async function generateWriterAction(formData: FormData): Promise<never> {
   const selection = resolveMarketingAiSelection({
     MARKETING_AI_PROVIDER: process.env["MARKETING_AI_PROVIDER"],
     OPENAI_API_KEY: process.env["OPENAI_API_KEY"],
+    MARKETING_OPENAI_MODEL: process.env["MARKETING_OPENAI_MODEL"],
     OPENAI_MODEL: process.env["OPENAI_MODEL"],
   })
   if (selection.kind !== "openai") {
